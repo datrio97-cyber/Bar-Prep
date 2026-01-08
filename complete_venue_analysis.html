@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Venue Analysis - Decision Tree</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 {
+            text-align: center;
+            color: #1a5276;
+            margin-bottom: 5px;
+        }
+        h2 {
+            color: #1a5276;
+            border-bottom: 2px solid #1a5276;
+            padding-bottom: 8px;
+            margin-top: 40px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            overflow-x: auto;
+        }
+        .section-header {
+            background: #1a5276;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .section-content {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 8px 8px;
+            border: 1px solid #ddd;
+            border-top: none;
+            margin-bottom: 25px;
+        }
+        .mnemonic-box {
+            background: #fef9e7;
+            border-left: 4px solid #f4d03f;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .mnemonic-box h3 {
+            margin: 0 0 10px 0;
+            color: #9a7b0a;
+        }
+        .warning-box {
+            background: #fdedec;
+            border-left: 4px solid #e74c3c;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .warning-box h3 {
+            margin: 0 0 10px 0;
+            color: #a93226;
+        }
+        .tip-box {
+            background: #e8f6f3;
+            border-left: 4px solid #1abc9c;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .tip-box h3 {
+            margin: 0 0 10px 0;
+            color: #148f77;
+        }
+        .rule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .rule-card {
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid;
+        }
+        .rule-card.green {
+            background: #d5f5e3;
+            border-color: #27ae60;
+        }
+        .rule-card.blue {
+            background: #d6eaf8;
+            border-color: #2980b9;
+        }
+        .rule-card.orange {
+            background: #fdebd0;
+            border-color: #e67e22;
+        }
+        .rule-card.red {
+            background: #fadbd8;
+            border-color: #e74c3c;
+        }
+        .rule-card.purple {
+            background: #e8daef;
+            border-color: #8e44ad;
+        }
+        .rule-card h4 {
+            margin: 0 0 10px 0;
+            font-size: 15px;
+        }
+        .rule-card p, .rule-card ul {
+            margin: 0;
+            font-size: 13px;
+            color: #333;
+        }
+        .rule-card ul {
+            padding-left: 18px;
+        }
+        .rule-card li {
+            margin-bottom: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #2c3e50;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+        .handwrite-section {
+            background: #fff;
+            border: 2px dashed #999;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 8px;
+        }
+        .handwrite-section h3 {
+            color: #333;
+            margin-top: 0;
+            border-bottom: 1px solid #ccc;
+            padding-bottom: 10px;
+        }
+        .handwrite-section pre {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            background: #fafafa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .mega-flowchart {
+            min-height: 600px;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        @media (max-width: 800px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+        .page-break {
+            page-break-before: always;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 3px double #1a5276;
+        }
+    </style>
+</head>
+<body>
+    <h1>🏛️ COMPLETE VENUE ANALYSIS</h1>
+    <p class="subtitle">Decision Trees for Federal Civil Procedure | Bar Exam Ready</p>
+
+    <!-- PART 1: IS VENUE PROPER? -->
+    <h2>PART 1: Is Venue Proper?</h2>
+    
+    <div class="chart-container">
+        <div class="mermaid">
+flowchart TD
+    START["📍 IS VENUE PROPER?<br/>28 U.S.C. § 1391"] --> Q1{"Where do ALL<br/>defendants reside?"}
+    
+    Q1 -->|"All Δs reside in<br/>SAME STATE"| OPT1["✅ VENUE PROPER in any district<br/>where ANY defendant resides"]
+    
+    Q1 -->|"Δs reside in<br/>DIFFERENT STATES"| Q2{"Where did substantial<br/>events occur?"}
+    
+    Q2 -->|"Can identify district<br/>where events occurred"| OPT2["✅ VENUE PROPER in district where<br/>substantial part of events occurred<br/>OR where property is located"]
+    
+    Q2 -->|"Cannot identify<br/>such a district"| FALLBACK["⚠️ FALLBACK: Venue proper in<br/>any district where ANY Δ is<br/>subject to personal jurisdiction"]
+    
+    OPT1 --> DONE["✓ VENUE IS PROPER"]
+    OPT2 --> DONE
+    FALLBACK --> DONE
+
+    style START fill:#1a5276,color:#fff
+    style Q1 fill:#f8f9fa,stroke:#333,stroke-width:2px
+    style Q2 fill:#f8f9fa,stroke:#333,stroke-width:2px
+    style OPT1 fill:#d5f5e3,stroke:#27ae60,stroke-width:2px
+    style OPT2 fill:#d5f5e3,stroke:#27ae60,stroke-width:2px
+    style FALLBACK fill:#fdebd0,stroke:#e67e22,stroke-width:2px
+    style DONE fill:#27ae60,color:#fff
+        </div>
+    </div>
+
+    <div class="rule-grid">
+        <div class="rule-card green">
+            <h4>📍 Option 1: Defendant Residency</h4>
+            <p><strong>Rule:</strong> Any district where ANY Δ resides, IF all Δs reside in the same state</p>
+            <ul>
+                <li><strong>Individuals</strong> = domicile</li>
+                <li><strong>Corporations</strong> = any district with PJ over them (if district were a state)</li>
+                <li><strong>Foreign Δs</strong> = can be sued in any district</li>
+            </ul>
+        </div>
+        <div class="rule-card blue">
+            <h4>📍 Option 2: Events/Property</h4>
+            <p><strong>Rule:</strong> Any district where a substantial part of:</p>
+            <ul>
+                <li>Events or omissions giving rise to claim occurred, OR</li>
+                <li>Property that is subject of action is located</li>
+            </ul>
+            <p><em>Note: Multiple districts can qualify!</em></p>
+        </div>
+        <div class="rule-card orange">
+            <h4>📍 Option 3: Fallback</h4>
+            <p><strong>Rule:</strong> Any district where ANY Δ is subject to personal jurisdiction</p>
+            <p><strong>⚠️ Only if:</strong> Neither Option 1 nor Option 2 provides a proper venue</p>
+            <p><em>Rarely tested—usually Options 1 or 2 apply</em></p>
+        </div>
+    </div>
+
+    <div class="mnemonic-box">
+        <h3>🧠 MNEMONIC: "R.E.F." (in order of preference)</h3>
+        <p><strong>R</strong>esidency — Where do defendants reside? (same state requirement)</p>
+        <p><strong>E</strong>vents — Where did substantial events occur?</p>
+        <p><strong>F</strong>allback — Where is there PJ over any defendant? (last resort)</p>
+    </div>
+
+    <!-- PART 2: TRANSFER ANALYSIS -->
+    <h2 class="page-break">PART 2: Can the Case Be Transferred?</h2>
+
+    <div class="chart-container">
+        <div class="mermaid">
+flowchart TD
+    START2["🔄 TRANSFER ANALYSIS<br/>Should/can case be transferred?"] --> Q1{"Is venue PROPER<br/>in current court?"}
+    
+    Q1 -->|"YES"| PATH_A["§ 1404(a) TRANSFER<br/>'Convenience' Transfer"]
+    Q1 -->|"NO"| PATH_B["§ 1406 TRANSFER<br/>'Cure' Transfer"]
+    
+    PATH_A --> A1{"Is there a<br/>forum-selection clause?"}
+    
+    A1 -->|"YES"| A1Y["Strong presumption to<br/>enforce the clause<br/>(Atlantic Marine)"]
+    A1 -->|"NO"| A2{"Would transfer serve:"}
+    
+    A2 --> A2LIST["• Convenience of parties?<br/>• Convenience of witnesses?<br/>• Interest of justice?"]
+    A2LIST --> A3{"Transferee court must<br/>have PROPER VENUE<br/>+ PJ over Δ"}
+    
+    A3 -->|"Yes"| A_GRANT["✅ Transfer GRANTED<br/>to proper transferee district"]
+    A3 -->|"No"| A_DENY["❌ Transfer DENIED<br/>Stay in original court"]
+    
+    A1Y --> A_GRANT
+    
+    PATH_B --> B1["Court has TWO options:"]
+    B1 --> B1A["DISMISS for<br/>improper venue"]
+    B1 --> B1B["TRANSFER to proper<br/>venue if 'in interest<br/>of justice'"]
+    
+    B1A --> B_END1["Case dismissed<br/>π must refile"]
+    B1B --> B_END2["Case transferred<br/>to proper district"]
+
+    style START2 fill:#1a5276,color:#fff
+    style PATH_A fill:#d6eaf8,stroke:#2980b9,stroke-width:2px
+    style PATH_B fill:#fadbd8,stroke:#e74c3c,stroke-width:2px
+    style A_GRANT fill:#d5f5e3,stroke:#27ae60,stroke-width:2px
+    style A_DENY fill:#f8f9fa,stroke:#666,stroke-width:2px
+    style B_END1 fill:#f8f9fa,stroke:#666,stroke-width:2px
+    style B_END2 fill:#d5f5e3,stroke:#27ae60,stroke-width:2px
+        </div>
+    </div>
+
+    <div class="two-column">
+        <div class="rule-card blue">
+            <h4>🔵 § 1404(a): Convenience Transfer</h4>
+            <p><strong>When:</strong> Venue is PROPER in original court</p>
+            <p><strong>Standard:</strong> "For the convenience of parties and witnesses, in the interest of justice"</p>
+            <p><strong>Requirement:</strong> Transferee court must be a district where case "might have been brought" (proper venue + PJ)</p>
+            <p><strong>Who moves:</strong> Usually defendant, but plaintiff can too</p>
+            <p><strong>Choice of law:</strong> ORIGINAL court's choice-of-law rules follow</p>
+        </div>
+        <div class="rule-card red">
+            <h4>🔴 § 1406: Cure/Improper Venue Transfer</h4>
+            <p><strong>When:</strong> Venue is IMPROPER in original court</p>
+            <p><strong>Options:</strong></p>
+            <ul>
+                <li>Dismiss, OR</li>
+                <li>Transfer "if it be in the interest of justice"</li>
+            </ul>
+            <p><strong>Who moves:</strong> Defendant (or court sua sponte)</p>
+            <p><strong>Choice of law:</strong> RECEIVING court's choice-of-law rules apply</p>
+        </div>
+    </div>
+
+    <div class="tip-box">
+        <h3>💡 EXAM TIP: Forum-Selection Clauses</h3>
+        <p><strong>Atlantic Marine (2013):</strong> If parties agreed to a forum-selection clause, courts give it "controlling weight" in transfer analysis.</p>
+        <p>• Plaintiff's choice of forum gets NO weight when it violates the clause</p>
+        <p>• Public interest factors only rarely defeat a valid clause</p>
+        <p>• <strong>Choice of law twist:</strong> Transfer pursuant to forum-selection clause → RECEIVING court's choice-of-law rules apply (exception to Van Dusen)</p>
+    </div>
+
+    <!-- PART 3: CHOICE OF LAW AFTER TRANSFER -->
+    <h2 class="page-break">PART 3: Which Law Applies After Transfer?</h2>
+
+    <div class="chart-container">
+        <div class="mermaid">
+flowchart TD
+    START3["⚖️ CHOICE OF LAW<br/>AFTER TRANSFER"] --> Q1{"Was venue PROPER<br/>in original court?"}
+    
+    Q1 -->|"NO"| RECEIVING["🔴 RECEIVING court's<br/>choice-of-law rules"]
+    
+    Q1 -->|"YES"| Q2{"What is the basis for<br/>subject matter jurisdiction?"}
+    
+    Q2 -->|"FEDERAL QUESTION"| FEDERAL["🔵 FEDERAL LAW<br/>applies directly"]
+    
+    Q2 -->|"DIVERSITY"| Q3{"Was transfer pursuant to<br/>a forum-selection clause?"}
+    
+    Q3 -->|"YES"| RECEIVING
+    Q3 -->|"NO"| ORIGINAL["🟢 ORIGINAL court's<br/>choice-of-law rules<br/>(Van Dusen)"]
+    
+    ORIGINAL --> EX1["Example: Filed in State A,<br/>transferred to State B →<br/>State A's choice-of-law rules<br/>determine substantive law"]
+    
+    RECEIVING --> EX2["Example: Improper venue in A,<br/>transferred to B →<br/>State B's choice-of-law rules<br/>determine substantive law"]
+    
+    FEDERAL --> EX3["Example: Federal securities<br/>claim → Federal law governs<br/>regardless of transfer"]
+
+    style START3 fill:#1a5276,color:#fff
+    style Q1 fill:#f8f9fa,stroke:#333,stroke-width:2px
+    style Q2 fill:#f8f9fa,stroke:#333,stroke-width:2px
+    style Q3 fill:#f8f9fa,stroke:#333,stroke-width:2px
+    style ORIGINAL fill:#d5f5e3,stroke:#27ae60,stroke-width:2px
+    style FEDERAL fill:#d6eaf8,stroke:#2980b9,stroke-width:2px
+    style RECEIVING fill:#fadbd8,stroke:#e74c3c,stroke-width:2px
+    style EX1 fill:#fff,stroke:#27ae60,stroke-dasharray: 5 5
+    style EX2 fill:#fff,stroke:#e74c3c,stroke-dasharray: 5 5
+    style EX3 fill:#fff,stroke:#2980b9,stroke-dasharray: 5 5
+        </div>
+    </div>
+
+    <div class="warning-box">
+        <h3>⚠️ KEY DISTINCTION: Choice-of-Law RULES vs. Substantive Law</h3>
+        <p>The question is NOT "which state's law applies directly?"</p>
+        <p>The question IS "which court's <strong>choice-of-law rules</strong> apply to DETERMINE which state's substantive law governs?"</p>
+        <p><strong>Example:</strong> Case filed in NY (proper venue), transferred to CA for convenience:</p>
+        <ul>
+            <li>NY's choice-of-law rules apply</li>
+            <li>NY's rules might point to NY law, CA law, or even a third state's law</li>
+            <li>Whatever NY's rules select → that's the substantive law CA court applies</li>
+        </ul>
+    </div>
+
+    <table>
+        <tr>
+            <th>Scenario</th>
+            <th>Venue Status</th>
+            <th>SMJ Basis</th>
+            <th>Choice-of-Law Rules</th>
+        </tr>
+        <tr>
+            <td>§ 1404(a) convenience transfer (no forum-selection clause)</td>
+            <td>Proper</td>
+            <td>Diversity</td>
+            <td><strong>Original</strong> court (Van Dusen)</td>
+        </tr>
+        <tr>
+            <td>§ 1404(a) transfer pursuant to forum-selection clause</td>
+            <td>Proper</td>
+            <td>Diversity</td>
+            <td><strong>Receiving</strong> court (Atlantic Marine)</td>
+        </tr>
+        <tr>
+            <td>§ 1406 transfer from improper venue</td>
+            <td>Improper</td>
+            <td>Diversity</td>
+            <td><strong>Receiving</strong> court</td>
+        </tr>
+        <tr>
+            <td>Any transfer of federal question case</td>
+            <td>Either</td>
+            <td>Federal Question</td>
+            <td><strong>Federal law</strong> applies (no choice-of-law issue)</td>
+        </tr>
+    </table>
+
+    <!-- PART 4: WAIVER -->
+    <h2>PART 4: Venue Objections & Waiver</h2>
+
+    <div class="rule-grid">
+        <div class="rule-card purple">
+            <h4>⏰ TIMING: Must Object in FIRST Response</h4>
+            <ul>
+                <li>File motion to dismiss for improper venue OR</li>
+                <li>Include venue objection in answer</li>
+                <li><strong>Deadline:</strong> 21 days from service (or 60/90 if waived service)</li>
+            </ul>
+        </div>
+        <div class="rule-card red">
+            <h4>🚫 WAIVER: Failure to Timely Object</h4>
+            <ul>
+                <li>Venue objection is <strong>WAIVED</strong> if not raised in first response</li>
+                <li>Unlike SMJ, which can NEVER be waived</li>
+                <li>Similar to personal jurisdiction waiver</li>
+            </ul>
+        </div>
+        <div class="rule-card green">
+            <h4>✅ CONTRAST: SMJ Cannot Be Waived</h4>
+            <ul>
+                <li>Court must dismiss sua sponte if no SMJ</li>
+                <li>Can be raised at any time, even on appeal</li>
+                <li>Parties cannot consent to SMJ</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="mnemonic-box">
+        <h3>🧠 MNEMONIC: "VIP vs. SMJ"</h3>
+        <p><strong>V</strong>enue, <strong>I</strong>mproper service, <strong>P</strong>ersonal jurisdiction = <strong>WAIVABLE</strong> (must raise in first response)</p>
+        <p><strong>SMJ</strong> = <strong>NEVER WAIVABLE</strong> (can raise anytime, court must dismiss sua sponte)</p>
+    </div>
+
+    <!-- HANDWRITTEN NOTES VERSION -->
+    <div class="handwrite-section page-break">
+        <h3>📝 COMPLETE VENUE ANALYSIS - For Handwritten Notes</h3>
+        <pre>
+═══════════════════════════════════════════════════════════════
+                    VENUE MASTER FRAMEWORK
+═══════════════════════════════════════════════════════════════
+
+STEP 1: IS VENUE PROPER? (§ 1391)
+─────────────────────────────────
+Test these IN ORDER:
+
+    ┌─────────────────────────────────────────────────────────┐
+    │ (1) RESIDENCY: Any district where ANY Δ resides        │
+    │     → BUT only if ALL Δs reside in SAME STATE          │
+    │                                                         │
+    │     • Individual = domicile                            │
+    │     • Corp = any district with PJ (if district = state)│
+    │     • Foreign Δ = any district                         │
+    └─────────────────────────────────────────────────────────┘
+                            │
+                      If not available ↓
+                            │
+    ┌─────────────────────────────────────────────────────────┐
+    │ (2) EVENTS/PROPERTY: Any district where substantial    │
+    │     part of events occurred OR property is located     │
+    │                                                         │
+    │     → Multiple districts can qualify                   │
+    │     → "Substantial" ≠ "most" — just meaningful         │
+    └─────────────────────────────────────────────────────────┘
+                            │
+                      If not available ↓
+                            │
+    ┌─────────────────────────────────────────────────────────┐
+    │ (3) FALLBACK: Any district where ANY Δ is subject to PJ│
+    │                                                         │
+    │     → ONLY if (1) and (2) don't work                   │
+    │     → Rarely applies                                   │
+    └─────────────────────────────────────────────────────────┘
+
+    MNEMONIC: R.E.F. = Residency → Events → Fallback
+
+
+═══════════════════════════════════════════════════════════════
+
+STEP 2: CAN CASE BE TRANSFERRED?
+────────────────────────────────
+
+    Was venue PROPER in original court?
+                │
+        ┌───────┴───────┐
+        │               │
+       YES              NO
+        │               │
+        ↓               ↓
+    § 1404(a)       § 1406
+    "Convenience"   "Cure"
+        │               │
+        ↓               ↓
+    Transfer IF:    Options:
+    • Convenience   • DISMISS, or
+      of parties    • TRANSFER
+    • Convenience     "in interest
+      of witnesses    of justice"
+    • Interest of
+      justice
+        │
+        ↓
+    Transferee must
+    have proper venue
+    + PJ over Δ
+
+    ⚠️ FORUM-SELECTION CLAUSE: Gets "controlling weight"
+       (Atlantic Marine) — plaintiff's choice gets no deference
+
+
+═══════════════════════════════════════════════════════════════
+
+STEP 3: WHICH LAW APPLIES AFTER TRANSFER?
+─────────────────────────────────────────
+
+    Was venue PROPER in original court?
+                │
+        ┌───────┴───────┐
+        │               │
+       YES              NO
+        │               │
+        ↓               ↓
+    What's SMJ?     RECEIVING
+        │           court's
+    ┌───┴───┐       choice-of-law
+    │       │       rules
+   DIV    FED Q
+    │       │
+    ↓       ↓
+  Forum   Federal
+  clause?   law
+    │     applies
+  ┌─┴─┐
+  │   │
+ YES  NO
+  │   │
+  ↓   ↓
+RECV ORIG ← Van Dusen: "change of courtroom
+court court   should not change the law"
+
+
+    SUMMARY TABLE:
+    ┌──────────────────┬─────────────┬───────────────────┐
+    │ Scenario         │ Venue Status│ Choice-of-Law     │
+    ├──────────────────┼─────────────┼───────────────────┤
+    │ § 1404 transfer  │ Proper      │ ORIGINAL court    │
+    │ (no clause)      │             │ (Van Dusen)       │
+    ├──────────────────┼─────────────┼───────────────────┤
+    │ § 1404 transfer  │ Proper      │ RECEIVING court   │
+    │ (forum clause)   │             │ (Atlantic Marine) │
+    ├──────────────────┼─────────────┼───────────────────┤
+    │ § 1406 transfer  │ Improper    │ RECEIVING court   │
+    ├──────────────────┼─────────────┼───────────────────┤
+    │ Federal Q case   │ Either      │ Federal law       │
+    └──────────────────┴─────────────┴───────────────────┘
+
+
+═══════════════════════════════════════════════════════════════
+
+STEP 4: WAIVER
+──────────────
+
+    WAIVABLE (must raise in 1st response):
+    • Venue
+    • Personal Jurisdiction  
+    • Service of Process
+    
+    MNEMONIC: "VIP" = Venue, Improper service, PJ → WAIVABLE
+
+    NEVER WAIVABLE:
+    • Subject Matter Jurisdiction
+    → Can raise anytime
+    → Court must dismiss sua sponte
+
+
+═══════════════════════════════════════════════════════════════
+
+QUICK ATTACK FOR MBE:
+────────────────────
+
+1. "Where is venue proper?" 
+   → R.E.F. analysis
+
+2. "Should court grant motion to transfer?"
+   → Proper venue? → § 1404 (convenience)
+   → Improper venue? → § 1406 (dismiss or transfer)
+   → Forum clause? → Enforce it (Atlantic Marine)
+
+3. "Which state's law applies after transfer?"
+   → Proper + Diversity + No clause → ORIGINAL (Van Dusen)
+   → Improper OR Forum clause → RECEIVING
+   → Federal Question → Federal law
+
+4. "Did Δ waive venue objection?"
+   → Not in first response? → WAIVED
+
+═══════════════════════════════════════════════════════════════
+        </pre>
+    </div>
+
+    <!-- PATTERN RECOGNITION -->
+    <h2>Quick-Fire Pattern Recognition</h2>
+    
+    <table>
+        <tr>
+            <th>Fact Pattern Signal</th>
+            <th>Issue</th>
+            <th>Answer</th>
+        </tr>
+        <tr>
+            <td>"All defendants are from State X"</td>
+            <td>Venue proper?</td>
+            <td>Yes — in any district of State X where a Δ resides</td>
+        </tr>
+        <tr>
+            <td>"Defendants from different states; accident occurred in District Y"</td>
+            <td>Venue proper?</td>
+            <td>Yes in District Y — substantial events occurred there</td>
+        </tr>
+        <tr>
+            <td>"Δ files answer raising only failure to state a claim, then later moves to dismiss for improper venue"</td>
+            <td>Waiver?</td>
+            <td>Venue objection WAIVED — not raised in first response</td>
+        </tr>
+        <tr>
+            <td>"Diversity case, venue proper, transferred for convenience"</td>
+            <td>Choice of law?</td>
+            <td>ORIGINAL court's choice-of-law rules (Van Dusen)</td>
+        </tr>
+        <tr>
+            <td>"Contract has forum-selection clause for State B; π filed in State A"</td>
+            <td>Transfer?</td>
+            <td>Likely granted — clause gets controlling weight</td>
+        </tr>
+        <tr>
+            <td>"Venue was improper; court transferred rather than dismissed"</td>
+            <td>Choice of law?</td>
+            <td>RECEIVING court's choice-of-law rules</td>
+        </tr>
+        <tr>
+            <td>"Federal antitrust claim transferred to another district"</td>
+            <td>Choice of law?</td>
+            <td>Federal law applies — no state choice-of-law issue</td>
+        </tr>
+        <tr>
+            <td>"Corporation has HQ in State A, incorporated in State B, sued in State C district"</td>
+            <td>Corp residence for venue?</td>
+            <td>Corp "resides" in any district where it's subject to PJ</td>
+        </tr>
+    </table>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                fontFamily: 'Arial',
+                fontSize: '13px'
+            },
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true,
+                curve: 'basis',
+                nodeSpacing: 50,
+                rankSpacing: 50
+            }
+        });
+    </script>
+</body>
+</html>
